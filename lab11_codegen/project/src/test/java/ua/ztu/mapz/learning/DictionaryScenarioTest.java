@@ -35,7 +35,7 @@ class DictionaryScenarioTest {
         for (int i = 0; i < count; i++) dictionary.addWord(word(i));
     }
 
-    @Test @DisplayName("TC20 S1 Ліміт вичерпано")
+    @Test @DisplayName("ТК-20 S1 Ліміт вичерпано")
     void tc20() {
         fill(100);
         var extra = word(100);
@@ -46,7 +46,7 @@ class DictionaryScenarioTest {
         assertEquals(NEW, extra.schedule().state()); // розписання для відхиленого слова не просунуто
     }
 
-    @Test @DisplayName("TC21 S2 Збереження 100-го слова")
+    @Test @DisplayName("ТК-21 S2 Збереження 100-го слова")
     void tc21() {
         fill(99);
         var last = word(99);
@@ -56,7 +56,7 @@ class DictionaryScenarioTest {
         assertTrue(dictionary.words().contains(last));
     }
 
-    @Test @DisplayName("TC22 S3 Сесія з двома картками")
+    @Test @DisplayName("ТК-22 S3 Сесія з двома картками")
     void tc22() {
         var a = word(1);
         var b = word(2);
@@ -80,7 +80,7 @@ class DictionaryScenarioTest {
         assertTrue(queue.isEmpty());
     }
 
-    @Test @DisplayName("TC23 S4 Порожня черга: жодна картка не має строку, що настав")
+    @Test @DisplayName("ТК-23 S4 Порожня черга: жодна картка не має строку, що настав")
     void tc23() {
         var a = word(1);
         dictionary.addWord(a);
@@ -92,7 +92,7 @@ class DictionaryScenarioTest {
         assertEquals(1, a.schedule().repetitions());
     }
 
-    @Test @DisplayName("TC24 S5 Користувач знає слово")
+    @Test @DisplayName("ТК-24 S5 Користувач знає слово")
     void tc24() {
         var a = word(1);
         dictionary.addWord(a);
@@ -103,7 +103,7 @@ class DictionaryScenarioTest {
         assertEquals(0, a.schedule().repetitions());
     }
 
-    @Test @DisplayName("TC25 S6 Немає відповіді 30 хв: записів не створено")
+    @Test @DisplayName("ТК-25 S6 Немає відповіді 30 хв: записів не створено")
     void tc25() {
         var a = word(1);
         dictionary.addWord(a);

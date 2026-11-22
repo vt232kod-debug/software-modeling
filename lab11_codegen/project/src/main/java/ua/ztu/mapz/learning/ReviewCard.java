@@ -8,7 +8,7 @@ import java.util.UUID;
 
 /**
  * Клас «СтанПовторення» з діаграми класів ЛР2; переходи T0-T12 за діаграмою станів ЛР5.
- * Час береться лише з {@link Clock}. Стан «Відкладена», історія H, T13 і T14 не реалізовано.
+ * Час береться лише з {@link Clock}. Стан «Відкладена» та історія H (T13, T14) реалізовані лише в цьому навчальному коді.
  */
 public class ReviewCard {
     private static final Duration AGAIN_STEP = Duration.ofMinutes(10);
@@ -26,6 +26,8 @@ public class ReviewCard {
     private ReviewState state = ReviewState.NEW;
     /** Оцінка останньої відповіді: параметр події, потрібний для короткийКрок() без аргументів. */
     private Grade lastGrade;
+    /** Псевдостан неглибокої історії H: підстан «Вчиться», з якого картку відкладено. */
+    private ReviewState history;
 
     public ReviewCard(UUID id, Clock clock) {
         this.id = Objects.requireNonNull(id);
@@ -150,13 +152,26 @@ public class ReviewCard {
         state = ReviewState.REMOVED;
     }
 
-    /** Проєктне розширення (T13): не реалізовано. */
+    /** T13 відкласти(): Вчиться -> Відкладена; запам'ятати підстан (H) і залишок строку. */
     public void postpone() {
-        throw new ua.ztu.mapz.common.StubNotImplementedException("Заглушка ReviewCard.postpone: проєктне розширення T13");
+        if (state != ReviewState.WAITING && state != ReviewState.DUE) {
+            throw new TransitionRejectedException("postpone() не має переходу зі стану " + state);
+        }
+        Duration left = Duration.between(clock.instant(), nextDue);
+        remainingTime = left.isNegative() ? Duration.ZERO : left;
+        history = state;
+        state = ReviewState.POSTPONED;
     }
 
-    /** Проєктне розширення (T14): не реалізовано. */
+    /** T14 продовжити(): Відкладена -> H; відновити підстан і залишок строку. */
     public void resume() {
-        throw new ua.ztu.mapz.common.StubNotImplementedException("Заглушка ReviewCard.resume: проєктне розширення T14");
+        if (state != ReviewState.POSTPONED) {
+            throw new TransitionRejectedException("resume() не має переходу зі стану " + state);
+        }
+        state = history;
+        nextDue = clock.instant().plus(remainingTime);
+        history = null;
+        remainingTime = null;
+        checkInvariants();
     }
 }

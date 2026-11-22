@@ -1,6 +1,6 @@
 # Таблиця простежуваності (модель, код, тест)
 
-Усі шляхи відносно `src/main/java/ua/ztu/mapz/` і `src/test/java/ua/ztu/mapz/`. Тести TCnn відповідають `models/Лаб10_тест_кейси.csv`.
+Усі шляхи відносно `src/main/java/ua/ztu/mapz/` і `src/test/java/ua/ztu/mapz/`. Тести ТК-nn (у таблиці TCnn) відповідають `models/Лаб10_тест_кейси.csv`.
 
 | № | Елемент моделі | Елемент коду | Тест |
 |---|---|---|---|
@@ -26,6 +26,6 @@
 | 20 | ЛР7, dom позначене входить у збережені | `Dictionary.checkInvariants()` | InvariantsTest, інваріант 2 |
 | 21 | ЛР7, передумова ДодатиСлово, менше 100 слів | `Dictionary.addWord`, `MAX_WORDS`, `WordLimitReachedException` | InvariantsTest, інваріант 3; TC20, TC21 |
 | 22 | ЛР10, сценарії S1-S6 процесу BPMN | `Dictionary`, `SavedWord`, `ReviewCard` | DictionaryScenarioTest TC20-TC25 |
-| 23 | ЛР5, T13 і T14 (проєктне розширення) | `ReviewCard.postpone()`, `resume()`: явні заглушки | прихований шлях «T13 і T14 не реалізовано» |
+| 23 | ЛР5, T13 і T14, історія H (проєктне розширення продукту) | `ReviewCard.postpone()`, `resume()`, `ReviewState.POSTPONED` | `historyRestoresWaiting`, `historyRestoresDue`, `StateEventMatrixTest` |
 | 24 | ЛР9, контейнер «Сервер вебзастосунку» | `app/HealthServer`, `app/Main`, `Dockerfile` | HealthServerTest; локальний запуск compose |
 | 25 | ЛР9, контейнер «Сховище даних» PostgreSQL 17 і pgvector | сервіс `db` у `docker-compose.yml` | перевірка pg_isready, локальний запуск compose |

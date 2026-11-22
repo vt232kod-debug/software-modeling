@@ -1,5 +1,5 @@
 # Конвеєр: build -> test -> deploy. Для deploy потрібен runner з Docker executor і privileged = true.
-# Змінну POSTGRES_PASSWORD задають у Settings > CI/CD > Variables (masked); у файлі її немає.
+# Пароль тимчасової бази випадковий для кожного запуску, у файлі та налаштуваннях його немає.
 stages: [build, test, deploy]
 
 variables:
@@ -44,8 +44,9 @@ deploy:
   rules:
     - if: $CI_COMMIT_BRANCH
   script:
-    - test -n "$POSTGRES_PASSWORD" || { echo "Задайте змінну POSTGRES_PASSWORD у налаштуваннях CI/CD"; exit 1; }
+    - export POSTGRES_PASSWORD="$(head -c 18 /dev/urandom | base64 | tr -dc A-Za-z0-9)"
+    - for i in $(seq 1 30); do docker info >/dev/null 2>&1 && break; sleep 2; done
     - docker compose up -d --build --wait
     - docker compose exec -T app wget -q -O - http://127.0.0.1:8080/health | grep '"status":"UP"'
   after_script:
-    - docker compose down -v
+    - POSTGRES_PASSWORD=none docker compose down -v

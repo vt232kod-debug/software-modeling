@@ -15,12 +15,12 @@ import ua.ztu.mapz.common.LanguageCode;
 class InvariantsTest {
     private static final LanguageCode EN = new LanguageCode("en");
     private static final LanguageCode UK = new LanguageCode("uk");
-    private static final Set<ReviewState> SCHEDULED = Set.of(WAITING, DUE, REVIEW, RELEARNING);
+    private static final Set<ReviewState> SCHEDULED = Set.of(WAITING, DUE, REVIEW, RELEARNING, POSTPONED);
 
     /** Усі послідовності подій довжини до 6: після кожної події (прийнятої чи відхиленої) інваріанти картки зберігаються. */
     @Test @DisplayName("Інваріант 1: повторень >= 1 у розписанні, повторень = 0 у Нова, стан відхиленої події не змінюється")
     void cardInvariantsOverAllEventSequences() {
-        int events = Grade.values().length + 3; // 4 оцінки, час, позначити, видалити
+        int events = Grade.values().length + 5; // 4 оцінки, час, позначити, видалити, відкласти, продовжити
         int depth = 6;
         long total = 1;
         for (int i = 0; i < depth; i++) total *= events;
@@ -37,7 +37,9 @@ class InvariantsTest {
                     if (e < 4) card.applyAnswer(Grade.values()[e]);
                     else if (e == 4) { clock.advance(Duration.ofMinutes(15)); card.timeElapsed(); }
                     else if (e == 5) word.markKnown();
-                    else card.remove();
+                    else if (e == 6) card.remove();
+                    else if (e == 7) card.postpone();
+                    else card.resume();
                 } catch (TransitionRejectedException rejected) {
                     assertEquals(stateBefore, card.state(), "відхилена подія не змінює стан, код " + code);
                     assertEquals(repsBefore, card.repetitions());

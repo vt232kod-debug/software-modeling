@@ -38,7 +38,7 @@ class ReviewCardTest {
         assertEquals(before, card.nextDue());
     }
 
-    @Test @DisplayName("TC01 Перша помилка нової картки")
+    @Test @DisplayName("ТК-01 Перша помилка нової картки")
     void tc01() {
         assertEquals(NEW, card.state()); // T0
         card.applyAnswer(AGAIN); // T1
@@ -47,7 +47,7 @@ class ReviewCardTest {
         assertEquals(clock.instant().plus(Duration.ofMinutes(10)), card.nextDue());
     }
 
-    @Test @DisplayName("TC02 Перша добра відповідь")
+    @Test @DisplayName("ТК-02 Перша добра відповідь")
     void tc02() {
         card.applyAnswer(GOOD); // T2
         assertEquals(REVIEW, card.state());
@@ -55,7 +55,7 @@ class ReviewCardTest {
         assertEquals(clock.instant().plus(card.nextInterval()), card.nextDue()); // entry Повторення
     }
 
-    @Test @DisplayName("TC03 Hard, настання строку, easy")
+    @Test @DisplayName("ТК-03 Hard, настання строку, easy")
     void tc03() {
         card.applyAnswer(HARD); // T1
         assertEquals(WAITING, card.state());
@@ -68,7 +68,7 @@ class ReviewCardTest {
         assertEquals(2, card.repetitions());
     }
 
-    @Test @DisplayName("TC04 Цикл у Вчиться: помилки між строками")
+    @Test @DisplayName("ТК-04 Цикл у Вчиться: помилки між строками")
     void tc04() {
         card.applyAnswer(AGAIN); // T1
         card.applyAnswer(HARD); // T5
@@ -85,7 +85,7 @@ class ReviewCardTest {
         assertEquals(4, card.repetitions());
     }
 
-    @Test @DisplayName("TC05 Відповіді hard, good, easy у Повторення")
+    @Test @DisplayName("ТК-05 Відповіді hard, good, easy у Повторення")
     void tc05() {
         card.applyAnswer(GOOD); // T2
         card.applyAnswer(HARD); // T7
@@ -95,7 +95,7 @@ class ReviewCardTest {
         assertEquals(4, card.repetitions());
     }
 
-    @Test @DisplayName("TC06 Забування й відновлення")
+    @Test @DisplayName("ТК-06 Забування й відновлення")
     void tc06() {
         card.applyAnswer(EASY); // T2
         card.applyAnswer(AGAIN); // T8
@@ -110,7 +110,7 @@ class ReviewCardTest {
         assertEquals(clock.instant().plus(Duration.ofDays(1)), card.nextDue()); // entry Повторення
     }
 
-    @Test @DisplayName("TC07 Вихід із Перевчається через easy")
+    @Test @DisplayName("ТК-07 Вихід із Перевчається через easy")
     void tc07() {
         card.applyAnswer(GOOD);
         card.applyAnswer(AGAIN); // T8
@@ -119,7 +119,7 @@ class ReviewCardTest {
         assertEquals(3, card.repetitions());
     }
 
-    @Test @DisplayName("TC08 Внутрішній перехід позначитиВідомим")
+    @Test @DisplayName("ТК-08 Внутрішній перехід позначитиВідомим")
     void tc08() {
         card.applyAnswer(GOOD);
         var due = card.nextDue();
@@ -133,14 +133,14 @@ class ReviewCardTest {
         assertEquals(Origin.MARKED, known.origin());
     }
 
-    @Test @DisplayName("TC09 Видалення зі стану Чекає")
+    @Test @DisplayName("ТК-09 Видалення зі стану Чекає")
     void tc09() {
         card.applyAnswer(AGAIN);
         card.remove(); // T12
         assertEquals(REMOVED, card.state());
     }
 
-    @Test @DisplayName("TC10 Видалення після позначки відомим")
+    @Test @DisplayName("ТК-10 Видалення після позначки відомим")
     void tc10() {
         card.applyAnswer(GOOD);
         word.markKnown(); // T11
@@ -149,7 +149,7 @@ class ReviewCardTest {
         assertTrue(word.known().isPresent()); // ВідомеСлово залишилось
     }
 
-    @Test @DisplayName("TC11 Межа: наступне = зараз")
+    @Test @DisplayName("ТК-11 Межа: наступне = зараз")
     void tc11() {
         toWaiting();
         clock.advance(Duration.ofMinutes(10)); // наступне - зараз = 0 с
@@ -158,7 +158,7 @@ class ReviewCardTest {
         assertEquals(DUE, card.state());
     }
 
-    @Test @DisplayName("TC12 Межа: наступне = зараз + 1 с")
+    @Test @DisplayName("ТК-12 Межа: наступне = зараз + 1 с")
     void tc12() {
         toWaiting();
         clock.advance(Duration.ofMinutes(10).minusSeconds(1));
@@ -166,7 +166,7 @@ class ReviewCardTest {
         assertRejected(card::timeElapsed, WAITING, 1);
     }
 
-    @Test @DisplayName("TC13 Межа: наступне = зараз - 1 с")
+    @Test @DisplayName("ТК-13 Межа: наступне = зараз - 1 с")
     void tc13() {
         toWaiting();
         clock.advance(Duration.ofMinutes(10).plusSeconds(1));
@@ -175,36 +175,36 @@ class ReviewCardTest {
         assertEquals(DUE, card.state());
     }
 
-    @Test @DisplayName("TC14 Нова: час не діє")
+    @Test @DisplayName("ТК-14 Нова: час не діє")
     void tc14() {
         assertRejected(card::timeElapsed, NEW, 0);
     }
 
-    @Test @DisplayName("TC15 Настав: повторна подія часу")
+    @Test @DisplayName("ТК-15 Настав: повторна подія часу")
     void tc15() {
         toDue();
         assertRejected(card::timeElapsed, DUE, 1);
     }
 
-    @Test @DisplayName("TC16 Повторення: час не діє")
+    @Test @DisplayName("ТК-16 Повторення: час не діє")
     void tc16() {
         toReview();
         assertRejected(card::timeElapsed, REVIEW, 1);
     }
 
-    @Test @DisplayName("TC17 Перевчається: час не діє")
+    @Test @DisplayName("ТК-17 Перевчається: час не діє")
     void tc17() {
         toRelearning();
         assertRejected(card::timeElapsed, RELEARNING, 2);
     }
 
-    @Test @DisplayName("TC18 Вилучена: відповідь")
+    @Test @DisplayName("ТК-18 Вилучена: відповідь")
     void tc18() {
         toRemoved();
         assertRejected(() -> card.applyAnswer(GOOD), REMOVED, 0);
     }
 
-    @Test @DisplayName("TC19 Вилучена: позначитиВідомим")
+    @Test @DisplayName("ТК-19 Вилучена: позначитиВідомим")
     void tc19() {
         toRemoved();
         assertThrows(TransitionRejectedException.class, word::markKnown);
@@ -271,11 +271,27 @@ class ReviewCardTest {
         assertEquals(Duration.ofDays(1), card.nextInterval());
     }
 
-    @Test @DisplayName("Прихований шлях: пунктирні T13 і T14 не реалізовано")
-    void extensionsAreStubs() {
-        assertThrows(ua.ztu.mapz.common.StubNotImplementedException.class, card::postpone);
-        assertThrows(ua.ztu.mapz.common.StubNotImplementedException.class, card::resume);
-        assertEquals(NEW, card.state());
+    @Test @DisplayName("T13, T14: історія H повертає у Чекає із залишком строку")
+    void historyRestoresWaiting() {
+        toWaiting();
+        clock.advance(Duration.ofMinutes(4));
+        card.postpone(); // T13
+        assertEquals(POSTPONED, card.state());
+        assertEquals(Duration.ofMinutes(6), card.remainingTime().orElseThrow());
+        clock.advance(Duration.ofHours(3));
+        card.resume(); // T14
+        assertEquals(WAITING, card.state());
+        assertEquals(clock.instant().plus(Duration.ofMinutes(6)), card.nextDue());
+        assertTrue(card.remainingTime().isEmpty());
+    }
+
+    @Test @DisplayName("T13, T14: історія H повертає у Настав")
+    void historyRestoresDue() {
+        toDue();
+        card.postpone(); // T13
+        card.resume(); // T14
+        assertEquals(DUE, card.state());
+        assertTrue(card.isOverdue());
     }
 
     @Test @DisplayName("Ідентифікатор слова детермінований")
