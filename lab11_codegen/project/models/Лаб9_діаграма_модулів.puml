@@ -1,0 +1,29 @@
+@startuml
+!include <C4/C4_Component>
+title Діаграма компонентів (C4, рівень 3): модулі сервера вебзастосунку
+LAYOUT_TOP_DOWN()
+HIDE_STEREOTYPE()
+
+Container_Boundary(server, "Сервер вебзастосунку (модульний моноліт)") {
+  Component(web, "3. Веб-інтерфейс", "Модуль", "Віддає сторінки й бандл\nCa = 0, Ce = 1, I = 1,00")
+  Component(api, "4. API та контроль доступу", "Модуль", "Єдина точка входу, сесії\nCa = 1, Ce = 4, I = 0,80")
+  Component(plans, "5. Тарифи й ліміти", "Модуль", "Підписка, денні ліміти\nCa = 1, Ce = 1, I = 0,50")
+  Component(learn, "6. Модуль навчання", "Модуль", "Словник, повторення\nCa = 1, Ce = 1, I = 0,50")
+  Component(content, "7. Модуль контенту", "Модуль", "Доріжки, переклад, статті\nCa = 1, Ce = 1, I = 0,50")
+  Component(extl, "8. Шар зовнішніх сервісів", "Модуль", "ШІ, переклад, оплата, пошта, вхід\nCa = 4, Ce = 0, I = 0,00")
+}
+ContainerDb(db, "Сховище даних", "PostgreSQL 17 + pgvector", "Не входить до підрахунку Ca і Ce")
+
+Rel(web, api, "Викликає API")
+Rel(api, plans, "Перевіряє ліміти")
+Rel(api, learn, "Передає запити навчання")
+Rel(api, content, "Передає запити контенту")
+Rel(api, extl, "Входить через провайдера")
+Rel(plans, extl, "Оплата, пошта")
+Rel(learn, extl, "Пояснення слів")
+Rel(content, extl, "Переклад доріжок")
+Rel(api, db, "Читає й записує", "SQL")
+Rel(plans, db, "Читає й записує", "SQL")
+Rel(learn, db, "Читає й записує", "SQL")
+Rel(content, db, "Читає й записує", "SQL")
+@enduml
